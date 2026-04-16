@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>성공적인 중학교 생활을 위한 최소한의 기초능력 빌드업!!</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --main:#1B4FD8;--accent:#FF6B2B;--bg:#F5F7FF;--surface:#fff;--text:#1A1A2E;--success:#22C55E;--warning:#F59E0B;
+      --muted:#69708a;--shadow:0 10px 30px rgba(27,79,216,.12);
+    }
+    [data-theme="dark"]{--bg:#0f152f;--surface:#1a2142;--text:#edf1ff;--muted:#aeb7d8;--shadow:0 10px 30px rgba(0,0,0,.35)}
+    *{box-sizing:border-box} body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+    .app{min-height:100vh;display:flex;flex-direction:column}
+    .top{position:sticky;top:0;background:color-mix(in srgb,var(--surface) 92%, transparent);backdrop-filter:blur(8px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 14px;z-index:30;border-bottom:1px solid color-mix(in srgb,var(--muted) 20%, transparent)}
+    .brand{font-size:12px;font-weight:700;line-height:1.2;color:var(--main)} .center{justify-self:center;font-size:13px;font-weight:700}
+    .actions{justify-self:end;display:flex;gap:8px}.icon-btn{border:none;background:var(--surface);border-radius:12px;padding:8px;box-shadow:var(--shadow);cursor:pointer}
+    main{padding:14px 14px 84px;max-width:1000px;width:100%;margin:0 auto}
+    .card{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+    h2,h3,p{margin:0 0 8px} .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}.grid{display:grid;gap:10px}
+    .btn{border:none;background:var(--main);color:#fff;padding:11px 14px;border-radius:12px;font-weight:700;cursor:pointer;transition:.2s transform}
+    .btn:hover{transform:translateY(-2px)} .btn.alt{background:var(--accent)} .btn.ghost{background:transparent;color:var(--main);border:1px solid var(--main)}
+    input{width:100%;padding:10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--muted) 35%, transparent);background:var(--surface);color:var(--text)}
+    label{font-size:13px;font-weight:600;display:block;margin:6px 0}
+    .auth{max-width:460px;margin:32px auto}.tabs{display:flex;gap:8px;margin-bottom:10px}
+    .tabs button{flex:1}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid color-mix(in srgb,var(--muted) 20%, transparent);z-index:35}
+    .nav a{padding:10px 6px;text-align:center;text-decoration:none;color:var(--muted);font-size:12px;font-weight:700}
+    .nav a.active{color:var(--main)}
+    .track-wrap{position:relative;padding-top:8px}
+    .track-svg{width:100%;height:170px}
+    .runner{position:absolute;top:68px;transform:translate(-50%,-50%);transition:left .6s ease}
+    .character{width:90px;height:90px}
+    .run .leg{animation:legMove .35s infinite alternate}
+    .run .leg.back{animation-delay:.17s}
+    @keyframes legMove{from{transform:translateY(0)}to{transform:translateY(5px)}}
+    .checkpoint{font-size:10px;fill:var(--muted)}
+    .badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+    .badge{border-radius:14px;padding:10px;text-align:center;border:1px solid color-mix(in srgb,var(--muted) 24%, transparent)}
+    .badge.locked{filter:grayscale(1);opacity:.65}.badge .dot{font-size:22px}
+    .badge.unlocked{animation:sparkle 1.4s infinite}
+    @keyframes sparkle{0%,100%{box-shadow:0 0 0 rgba(255,107,43,0)}50%{box-shadow:0 0 18px rgba(255,107,43,.35)}}
+    .toast{margin-top:8px;font-size:13px;font-weight:600;color:var(--accent)}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:90}
+    .modal.show{display:flex}.modal-box{background:var(--surface);padding:22px;border-radius:18px;max-width:320px;text-align:center;box-shadow:var(--shadow)}
+    @media(min-width:900px){.layout{display:grid;grid-template-columns:220px 1fr;gap:14px}.side{position:sticky;top:70px;height:fit-content}.nav{position:static;border:none;background:transparent;grid-template-columns:1fr}.nav a{text-align:left;background:var(--surface);margin-bottom:8px;border-radius:12px;padding:12px}}
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<div id="badgeModal" class="modal"><div class="modal-box"><h3 id="badgeMsg"></h3><p class="muted">와아~ 정말 멋지다! 계속 달려보자 🚀</p><button class="btn" onclick="closeBadgeModal()">좋아!</button></div></div>
+<script>
+const APP_TITLE = '성공적인 중학교 생활을 위한 최소한의 기초능력 빌드업!!';
+const BADGES = ['수학-A1','수학-A2','수학-A3','수학-B1','수학-B2','수학-B3','수학-C1','수학-C2','수학-C3','영어-A1','영어-A2','영어-A3','영어-B1','영어-B2','영어-B3','영어-C1','영어-C2','영어-C3'];
+const LEVELS = [
+  {max:2, level:1, title:'새내기 탐험가'}, {max:5, level:2, title:'성장하는 씨앗'}, {max:9, level:3, title:'달리는 도전자'},
+  {max:14, level:4, title:'빛나는 별'}, {max:18, level:5, title:'기초 완성 마스터 🏆'}
+];
+const state = loadState();
+function loadState(){const raw=localStorage.getItem('ms_buildup_v1');return raw?JSON.parse(raw):{users:{},currentUser:null,theme:'light',recent:{}}}
+function saveState(){localStorage.setItem('ms_buildup_v1', JSON.stringify(state));}
+function hashPassword(pw){let x='';for(let i=0;i<pw.length;i++){x+=String.fromCharCode(pw.charCodeAt(i)^13)}return btoa(x)}
+function getUser(){return state.currentUser?state.users[state.currentUser]:null}
+function setRecent(msg){if(state.currentUser){state.recent[state.currentUser]=`${new Date().toLocaleString('ko-KR')} · ${msg}`;saveState();}}
+function calcLevel(count){return LEVELS.find(l=>count<=l.max)}
+function validateNickname(name){return /^[가-힣a-zA-Z0-9]{2,8}$/.test(name)}
+function validatePhone(phone){return /^010-\d{4}-\d{4}$/.test(phone)}
+function route(){return location.hash.replace('#','')||'home'}
+function setTheme(theme){document.documentElement.setAttribute('data-theme',theme);state.theme=theme;saveState();}
+function charSvg(type=1){
+  const map = {
+    1:`<svg class="character run" viewBox="0 0 120 120"><ellipse class="leg" cx="44" cy="96" rx="8" ry="10" fill="#fff"/><ellipse class="leg back" cx="72" cy="96" rx="8" ry="10" fill="#ffe07d"/><ellipse cx="60" cy="62" rx="33" ry="30" fill="#fff7cf"/><polygon points="35,25 48,8 52,34" fill="#ffd93d"/><polygon points="68,8 83,24 67,34" fill="#ffd93d"/><circle cx="50" cy="60" r="4" fill="#1A1A2E"/><circle cx="70" cy="60" r="4" fill="#1A1A2E"/><path d="M49 75 Q60 82 71 75" stroke="#ff6b2b" fill="none" stroke-width="3"/></svg>`,
+    2:`<svg class="character run" viewBox="0 0 120 120"><ellipse class="leg" cx="48" cy="96" rx="9" ry="10" fill="#fff"/><ellipse class="leg back" cx="73" cy="96" rx="9" ry="10" fill="#ffd4b1"/><ellipse cx="58" cy="64" rx="30" ry="27" fill="#ff8a3d"/><path d="M82 66 q18 4 19 18 q-14 3 -24 -9" fill="#ff8a3d"/><circle cx="50" cy="60" r="4" fill="#1A1A2E"/><circle cx="68" cy="60" r="4" fill="#1A1A2E"/><path d="M48 74 q11 8 24 0" stroke="#fff" stroke-width="3" fill="none"/></svg>`,
+    3:`<svg class="character run" viewBox="0 0 120 120"><ellipse class="leg" cx="48" cy="97" rx="9" ry="8" fill="#f5c542"/><ellipse class="leg back" cx="72" cy="97" rx="9" ry="8" fill="#f5c542"/><ellipse cx="60" cy="63" rx="30" ry="31" fill="#6ea8ff"/><ellipse cx="60" cy="68" rx="19" ry="21" fill="#fff"/><ellipse class="leg" cx="32" cy="62" rx="8" ry="14" fill="#6ea8ff"/><ellipse class="leg back" cx="88" cy="62" rx="8" ry="14" fill="#6ea8ff"/><circle cx="50" cy="57" r="3.5" fill="#1A1A2E"/><circle cx="70" cy="57" r="3.5" fill="#1A1A2E"/></svg>`,
+    4:`<svg class="character run" viewBox="0 0 120 120"><ellipse class="leg" cx="48" cy="96" rx="9" ry="10" fill="#ffd978"/><ellipse class="leg back" cx="72" cy="96" rx="9" ry="10" fill="#ffd978"/><circle cx="60" cy="62" r="28" fill="#ffcc5c"/><path d="M38 42 l-8 -8 l8 -6 l7 9 M82 42 l8 -8 l-8 -6 l-7 9 M30 62 l-10 0 l7 -8 M90 62 l10 0 l-7 -8" stroke="#9c5d2b" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="60" r="4" fill="#1A1A2E"/><circle cx="70" cy="60" r="4" fill="#1A1A2E"/></svg>`
+  }; return map[type] || map[1];
+}
+function authView(){
+  app.innerHTML=`<div class="auth"><div class="card"><h2>${APP_TITLE}</h2><p class="muted">중학교 입학 전, 기초부터 차근차근! 같이 달려보자 💪</p>
+    <div class="tabs"><button class="btn" onclick="toggleAuth('login')">로그인</button><button class="btn alt" onclick="toggleAuth('signup')">회원가입</button></div>
+    <form id="loginForm" onsubmit="login(event)">
+      <label>별명</label><input name="nickname" required placeholder="번개토끼">
+      <label>비밀번호</label><input name="password" required type="password" minlength="6">
+      <button class="btn" style="margin-top:10px;width:100%">로그인하기</button>
+      <div id="loginMsg" class="toast"></div>
+    </form>
+    <form id="signupForm" onsubmit="signup(event)" style="display:none">
+      <label>닉네임(2~8자, 한글/영문/숫자)</label><input name="nickname" required>
+      <label>생년월일</label><input name="birthdate" type="date" required>
+      <label>핸드폰번호 (010-XXXX-XXXX)</label><input name="phone" placeholder="010-1234-5678" required>
+      <label>현재 학교명</label><input name="school" required>
+      <label>비밀번호 (6자리 이상)</label><input name="password" type="password" minlength="6" required>
+      <button class="btn alt" style="margin-top:10px;width:100%">가입하고 시작하기</button>
+      <div id="signupMsg" class="toast"></div>
+    </form></div></div>`
+}
+function shell(content){
+  const user=getUser(); const lvl=calcLevel(user.badges.length);
+  return `<div class="app"><header class="top"><div class="brand">${APP_TITLE}</div><div class="center">Lv.${lvl.level} ${user.nickname}</div><div class="actions"><button class="icon-btn" title="모드" onclick="toggleTheme()"><i data-lucide="sun-moon"></i></button><button class="icon-btn" title="프로필" onclick="location.hash='#profile'"><i data-lucide="user-round"></i></button></div></header>
+  <div class="layout"><aside class="side"><nav class="nav">${navLink('home','🏠 홈')}${navLink('lectures','📚 강의실')}${navLink('tests','✏️ 테스트')}${navLink('profile','🏅 내 성장')}${navLink('feedback','💬 건의함')}</nav></aside><main>${content}</main></div></div>`
+}
+function navLink(hash,label){return `<a class="${route()===hash?'active':''}" href="#${hash}">${label}</a>`}
+function homeView(){
+  const u=getUser(); const count=u.badges.length; const progress=Math.round((count/18)*100); const lvl=calcLevel(count);
+  const recent=state.recent[state.currentUser]||'아직 시작 전이야. 첫 걸음을 내딛어봐! 🚀';
+  const rain = progress===100;
+  const trackGrad = rain ? 'url(#rainbow)' : '#dbe5ff';
+  return shell(`<section class="card"><h2>어서 와, ${u.nickname}! 오늘도 달려볼까? 💨</h2><p class="muted">${u.nickname}야~ 지금 ${progress}% 지점까지 왔어!</p>
+      <div class="track-wrap"><svg class="track-svg" viewBox="0 0 800 170"><defs><linearGradient id="rainbow" x1="0" x2="1"><stop offset="0" stop-color="#ff6b2b"/><stop offset="0.5" stop-color="#ffd93d"/><stop offset="1" stop-color="#1B4FD8"/></linearGradient></defs>
+      <path d="M40 90 C190 20, 610 20, 760 90 C610 160,190 160,40 90Z" fill="none" stroke="${trackGrad}" stroke-width="22"/>
+      ${[25,50,75,100].map((n,i)=>`<g transform="translate(${100+i*180},22)"><path d="M0 75 v-30" stroke="#333"/><path d="M0 45 h20 l-7 10 l7 10 h-20z" fill="#FF6B2B"/><text class="checkpoint" x="-8" y="90">${n}%</text></g>`).join('')}
+      </svg><div class="runner" style="left:${8+progress*.84}%">${charSvg(u.character)}</div></div>
+      ${rain?'<p style="color:var(--success);font-weight:700">와, 완주다! 레인보우 트랙이 열렸어 🌈</p>':''}
+    </section>
+    <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
+      <article class="card"><h3>현재 레벨</h3><p><strong>Lv.${lvl.level} ${lvl.title}</strong></p></article>
+      <article class="card"><h3>획득 뱃지</h3><p><strong>${count} / 18개</strong></p></article>
+      <article class="card"><h3>완료한 강의</h3><p><strong>${Object.keys(u.lectureProgress||{}).length}개</strong></p></article>
+    </section>
+    <section class="card"><h3>빠른 실행</h3><div class="row"><button class="btn" onclick="location.hash='#lectures'">강의 보러 가기 📚</button><button class="btn alt" onclick="location.hash='#tests'">테스트 도전하기 ✏️</button><button class="btn ghost" onclick="location.hash='#profile'">내 뱃지 보기 🏅</button></div></section>
+    <section class="card"><h3>최근 활동</h3><p>${recent}</p></section>`)
+}
+function placeholder(title){const u=getUser(); return shell(`<section class="card"><h2>${title}</h2><p>준비 중이야! 곧 열릴 거야 🔧</p><p class="muted">${u.nickname}야, 조금만 기다려줘 😊</p></section>`)}
+function profileView(){
+  const u=getUser(); const lvl=calcLevel(u.badges.length);
+  return shell(`<section class="card"><h2>${u.nickname}의 성장 프로필</h2><p>지금은 <strong>Lv.${lvl.level} ${lvl.title}</strong> 단계야!</p>
+      <div class="row"><div style="flex:1;min-width:180px"><h3>캐릭터 바꾸기</h3><div class="row">${[1,2,3,4].map(n=>`<button class="btn ${u.character===n?'':'ghost'}" onclick="setCharacter(${n})">${n===1?'번쩍이':n===2?'뚜벅이':n===3?'폴짝이':'으르렁이'}</button>`).join('')}</div></div><div>${charSvg(u.character)}</div></div>
+    </section>
+    <section class="card"><h3>뱃지 컬렉션 (${u.badges.length}/18)</h3><div class="badge-grid">${BADGES.map(b=>badgeCell(u,b)).join('')}</div></section>
+    <section class="card"><h3>계정</h3><p class="muted">학교: ${u.school} · 생일: ${u.birthdate}</p><button class="btn ghost" onclick="logout()">로그아웃</button></section>`)
+}
+function badgeCell(user,badge){
+  const ok=user.badges.includes(badge);
+  return `<div class="badge ${ok?'unlocked':'locked'}"><div class="dot">${ok?'🏅':'🔒'}</div><div>${badge}</div>${ok?'<small style="color:var(--success)">달성 완료!</small>':`<button class="btn" style="margin-top:8px;padding:6px 8px;font-size:12px" onclick="earnBadge('${badge}')">도전 완료 처리</button>`}</div>`
+}
+function feedbackView(){const u=getUser();return shell(`<section class="card"><h2>${u.nickname}의 건의함 💬</h2><p>준비 중이야! 곧 열릴 거야 🔧</p></section>`)}
+function render(){setTheme(state.theme||'light');
+  if(!getUser()){authView();lucide.createIcons();return;}
+  let page=route(); const views={home:homeView,lectures:()=>placeholder('강의실 📚'),tests:()=>placeholder('테스트 ✏️'),profile:profileView,feedback:feedbackView,admin:()=>placeholder('관리자 페이지')};
+  app.innerHTML=(views[page]||views.home)();
+  lucide.createIcons();
+}
+function toggleAuth(tab){document.getElementById('loginForm').style.display=tab==='login'?'block':'none';document.getElementById('signupForm').style.display=tab==='signup'?'block':'none';}
+function signup(e){e.preventDefault();const f=e.target;const nickname=f.nickname.value.trim();const msg=document.getElementById('signupMsg');
+  if(!validateNickname(nickname)){msg.textContent='별명은 2~8자 한글/영문/숫자로 적어줘!';return}
+  if(state.users[nickname]){msg.textContent='이미 있는 별명이에요 😅 다른 별명을 골라봐요!';return}
+  if(!validatePhone(f.phone.value.trim())){msg.textContent='핸드폰 번호를 010-XXXX-XXXX 형식으로 써줘!';return}
+  const today=new Date().toISOString().slice(0,10);
+  state.users[nickname]={nickname,birthdate:f.birthdate.value,phone:f.phone.value.trim(),school:f.school.value.trim(),password:hashPassword(f.password.value),character:1,level:1,badges:[],lectureProgress:{},testResults:{},practiceCompleted:[],feedbacks:[],createdAt:today};
+  state.currentUser=nickname; setRecent('회원가입 완료! 첫 출발선에 섰어 🏁'); saveState(); location.hash='#home'; render();
+}
+function login(e){e.preventDefault();const f=e.target;const nick=f.nickname.value.trim();const user=state.users[nick];const msg=document.getElementById('loginMsg');
+  if(!user||user.password!==hashPassword(f.password.value)){msg.textContent='아쉽지만 괜찮아! 다시 도전하면 돼 😊';return}
+  state.currentUser=nick; saveState(); setRecent('로그인했어! 오늘도 한 걸음 더 💪'); render();
+  msg.textContent='';
+}
+function logout(){state.currentUser=null;saveState();render();}
+function setCharacter(n){const u=getUser();u.character=n;saveState();setRecent(`${u.nickname} 캐릭터를 바꿨어!`);render();}
+function earnBadge(name){const u=getUser(); if(u.badges.includes(name)) return; u.badges.push(name); const lvl=calcLevel(u.badges.length); u.level=lvl.level; saveState(); setRecent(`${name} 뱃지를 획득했어!`);
+  document.getElementById('badgeMsg').textContent=`🎉 ${u.nickname}, ${name} 뱃지 획득!`;
+  document.getElementById('badgeModal').classList.add('show');
+  confetti({particleCount:140,spread:90,origin:{y:0.6}});
+  render();
+}
+function closeBadgeModal(){document.getElementById('badgeModal').classList.remove('show');}
+function toggleTheme(){setTheme((state.theme||'light')==='light'?'dark':'light');render();}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
